@@ -509,7 +509,7 @@
       <h3 style="margin:0 0 8px;">Tetapan Sekolah &amp; Google Sheets</h3>
       <div style="margin-bottom:10px;">
         <label for="cfgSchool">Nama Sekolah</label>
-        <input type="text" id="cfgSchool" placeholder="Contoh: SK Telok Pial" />
+        <input type="text" id="cfgSchool" placeholder="Contoh: SK Kibabaig" />
       </div>
       <div style="margin-bottom:10px;">
         <label for="cfgWebAppUrl">Google Apps Script Web App URL</label>
@@ -554,7 +554,7 @@
   <script>
     const STORAGE_KEY = 'tasmik_system_v1';
     const DEFAULT_STATE = {
-      school: 'SK Telok Pial',
+      school: 'SK Kibabaig',
       webAppUrl: '',
       writeToken: '',
       teacherPin: '',
@@ -954,8 +954,7 @@
       state.records.forEach(r => {
         lines.push(headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','));
       });
-      const blob = new Blob([lines.join('
-')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -973,7 +972,7 @@
     }
 
     function saveSettings() {
-      state.school = document.getElementById('cfgSchool').value.trim() || 'SK Telok Pial';
+      state.school = document.getElementById('cfgSchool').value.trim() || 'SK Kibabaig';
       state.webAppUrl = document.getElementById('cfgWebAppUrl').value.trim();
       state.writeToken = document.getElementById('cfgToken').value.trim();
       state.teacherPin = document.getElementById('cfgPin').value.trim();
