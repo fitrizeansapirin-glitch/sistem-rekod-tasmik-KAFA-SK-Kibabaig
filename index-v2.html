@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Rekod Tasmik</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --primary: #15803d;
+      --primary-dark: #166534;
+      --primary-soft: #dcfce7;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.9; }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button, .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-light { background: #fff; color: var(--primary-dark); }
+    .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+
+    .container {
+      max-width: 1080px;
+      margin: 22px auto;
+      padding: 0 16px 48px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .year-btn {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 18px 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      justify-content: center;
+    }
+    .year-btn:hover { background: #bbf7d0; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat .label { font-size: 0.82rem; color: var(--muted); }
+    .stat .value { font-size: 1.5rem; font-weight: 800; color: var(--primary-dark); margin-top: 2px; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 5px; color: var(--text); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { min-height: 76px; resize: vertical; }
+
+    .row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; font-weight: 700; color: var(--muted); white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+    .badge-quran { background: #e0f2fe; color: #0369a1; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.25);
+    }
+
+    .progress-bar {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #22c55e);
+      transition: width 0.3s ease;
+    }
+
+    .share-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      padding: 10px 12px;
+      border-radius: 10px;
+      align-items: center;
+    }
+    .share-box input { flex: 1; min-width: 220px; background: #fff; }
+    .notice {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: var(--primary-dark);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      margin-top: 12px;
+    }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1 id="headerSchoolName">Sistem Rekod Tasmik</h1>
+        <p id="headerSubtitle">Portal Guru &amp; Paparan Umum Ibu Bapa</p>
+      </div>
+      <div class="nav-actions">
+        <button class="btn-light" id="navHomeBtn" onclick="showView('home')">Halaman Utama</button>
+        <button class="btn-ghost" id="navAllBtn" onclick="showView('all')">Semua Rekod</button>
+        <button class="btn-ghost" onclick="showView('parent')">Portal Ibu Bapa</button>
+        <button class="btn-ghost" id="navSettingsBtn" onclick="openSettingsModal()">Tetapan Sheet</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME / GURU -->
+    <section id="viewHome">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center;">
+          <div>
+            <h2 style="margin:0;">Pilih Kelas (Tahun 1 – Tahun 6)</h2>
+            <p class="muted" style="margin:4px 0 0;">Klik tahun untuk membuka borang rekod bacaan murid.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-outline" onclick="syncFromSheets()">Sync Google Sheets</button>
+            <button class="btn-primary" onclick="showView('all')">Lihat Semua Rekod Tasmik</button>
+          </div>
+        </div>
+        <div class="year-grid" id="yearGrid"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;">Pautan Umum Ibu Bapa</h3>
+        <p class="muted" style="margin:0 0 10px;">Kongsikan pautan ini kepada ibu bapa. Senarai murid lain disembunyikan — ibu bapa perlu menaip nama anak untuk menyemak.</p>
+        <div class="share-box">
+          <input type="text" id="homeParentLink" readonly />
+          <button class="btn-primary" onclick="copyParentLink()">Salin Link Ibu Bapa</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BORANG KELAS -->
+    <section id="viewClass" class="hidden">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center;">
+          <div>
+            <h2 id="classTitle" style="margin:0;">Tahun 1</h2>
+            <p class="muted" style="margin:4px 0 0;">Isi rekod bacaan Tasmik murid.</p>
+          </div>
+          <button class="btn-outline" onclick="showView('home')">← Kembali</button>
+        </div>
+
+        <form id="tasmikForm" style="margin-top:16px;" onsubmit="submitRecord(event)">
+          <div class="form-grid">
+            <div>
+              <label for="recDate">Tarikh</label>
+              <input type="date" id="recDate" required />
+            </div>
+            <div>
+              <label for="recTeacher">Nama Guru Tasmik</label>
+              <select id="recTeacher" required></select>
+            </div>
+            <div>
+              <label for="recStudent">Nama Murid</label>
+              <select id="recStudent" required></select>
+            </div>
+            <div>
+              <label for="recType">Jenis Bacaan</label>
+              <select id="recType" onchange="toggleReadingFields()">
+                <option value="Iqra'">Iqra'</option>
+                <option value="Al-Quran">Al-Quran</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="iqraFields" class="form-grid" style="margin-top:12px;">
+            <div>
+              <label for="recIqraLevel">Tahap Iqra'</label>
+              <select id="recIqraLevel">
+                <option value="Iqra' 1">Iqra' 1</option>
+                <option value="Iqra' 2">Iqra' 2</option>
+                <option value="Iqra' 3">Iqra' 3</option>
+                <option value="Iqra' 4">Iqra' 4</option>
+                <option value="Iqra' 5">Iqra' 5</option>
+                <option value="Iqra' 6">Iqra' 6</option>
+              </select>
+            </div>
+            <div>
+              <label for="recPage">Muka Surat</label>
+              <input type="number" id="recPage" min="1" placeholder="Contoh: 12" />
+            </div>
+          </div>
+
+          <div id="quranFields" class="form-grid hidden" style="margin-top:12px;">
+            <div>
+              <label for="recJuzuk">Juzuk</label>
+              <input type="number" id="recJuzuk" min="1" max="30" placeholder="1 - 30" />
+            </div>
+            <div>
+              <label for="recSurah">Surah</label>
+              <input type="text" id="recSurah" placeholder="Contoh: Al-Baqarah" />
+            </div>
+            <div>
+              <label for="recAyat">Ayat</label>
+              <input type="text" id="recAyat" placeholder="Contoh: 1-15" />
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <label for="recNotes">Catatan Guru</label>
+            <textarea id="recNotes" placeholder="Contoh: Lancar, perlu perbaiki dengung..."></textarea>
+          </div>
+
+          <div class="row-actions">
+            <button type="submit" class="btn-primary">Hantar Rekod</button>
+            <button type="button" class="btn-outline" onclick="openQuickAddModal()">+ Tambah Guru / Murid</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 12px;">Rekod Terkini Kelas</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tarikh</th>
+                <th>Murid</th>
+                <th>Bacaan</th>
+                <th>Guru</th>
+                <th>Catatan</th>
+                <th>Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="classRecordsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEMUA REKOD -->
+    <section id="viewAll" class="hidden">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center;">
+          <h2 style="margin:0;">Semua Rekod Tasmik</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-outline" onclick="exportCSV()">Eksport CSV</button>
+            <button class="btn-outline" onclick="showView('home')">← Kembali</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" style="margin-top:14px;">
+          <div class="stat"><div class="label">Jumlah Rekod</div><div class="value" id="statTotal">0</div></div>
+          <div class="stat"><div class="label">Bacaan Iqra'</div><div class="value" id="statIqra">0</div></div>
+          <div class="stat"><div class="label">Bacaan Al-Quran</div><div class="value" id="statQuran">0</div></div>
+          <div class="stat"><div class="label">Hari Ini</div><div class="value" id="statToday">0</div></div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:14px;">
+          <div>
+            <label for="filterYear">Tapis Tahun</label>
+            <select id="filterYear" onchange="renderAllRecords()">
+              <option value="">Semua Tahun</option>
+              <option value="1">Tahun 1</option>
+              <option value="2">Tahun 2</option>
+              <option value="3">Tahun 3</option>
+              <option value="4">Tahun 4</option>
+              <option value="5">Tahun 5</option>
+              <option value="6">Tahun 6</option>
+            </select>
+          </div>
+          <div>
+            <label for="filterTeacher">Tapis Guru</label>
+            <select id="filterTeacher" onchange="renderAllRecords()">
+              <option value="">Semua Guru</option>
+            </select>
+          </div>
+          <div>
+            <label for="filterSearch">Cari Nama Murid</label>
+            <input type="text" id="filterSearch" oninput="renderAllRecords()" placeholder="Taip nama murid..." />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tarikh</th>
+                <th>Tahun</th>
+                <th>Murid</th>
+                <th>Bacaan</th>
+                <th>Guru</th>
+                <th>Catatan</th>
+                <th>Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="allRecordsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PORTAL IBU BAPA (PAPARAN UMUM - CARIAN ANAK SAHAJA) -->
+    <section id="viewParent" class="hidden">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center;">
+          <div>
+            <span class="badge">Paparan Umum Ibu Bapa</span>
+            <h2 style="margin:6px 0 2px;">Carian Perkembangan Tasmik Anak</h2>
+            <p class="muted" style="margin:0;">Demi privasi murid, senarai murid lain tidak dipaparkan. Masukkan nama anak anda untuk menyemak.</p>
+          </div>
+        </div>
+
+        <div class="share-box" style="margin-top:14px;">
+          <input type="text" id="parentShareLink" readonly />
+          <button class="btn-primary" onclick="copyParentLink()">Salin Link</button>
+        </div>
+
+        <form onsubmit="searchChildRecord(event)" class="form-grid" style="margin-top:14px;">
+          <div>
+            <label for="parentYear">Tahun (Pilihan)</label>
+            <select id="parentYear">
+              <option value="">Semua Tahun</option>
+              <option value="1">Tahun 1</option>
+              <option value="2">Tahun 2</option>
+              <option value="3">Tahun 3</option>
+              <option value="4">Tahun 4</option>
+              <option value="5">Tahun 5</option>
+              <option value="6">Tahun 6</option>
+            </select>
+          </div>
+          <div>
+            <label for="parentChildQuery">Nama Penuh / Sebahagian Nama Anak</label>
+            <input type="text" id="parentChildQuery" required minlength="2" placeholder="Contoh: Ali Imran" autocomplete="off" />
+          </div>
+          <div style="display:flex; align-items:flex-end; gap:8px;">
+            <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Cari Rekod Anak</button>
+          </div>
+        </form>
+
+        <div id="parentNotice" class="notice">
+          Sila masukkan sekurang-kurangnya 2 huruf nama anak anda dan tekan <strong>Cari Rekod Anak</strong>.
+        </div>
+
+        <div id="parentSummary" class="hidden" style="margin-top:16px;"></div>
+      </div>
+
+      <div class="card hidden" id="parentHistoryCard">
+        <h3 style="margin:0 0 12px;">Sejarah Bacaan Anak</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tarikh</th>
+                <th>Tahun</th>
+                <th>Murid</th>
+                <th>Bacaan</th>
+                <th>Guru</th>
+                <th>Catatan</th>
+              </tr>
+            </thead>
+            <tbody id="parentRecordsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL TETAPAN GOOGLE SHEETS -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3 style="margin:0 0 8px;">Tetapan Sekolah &amp; Google Sheets</h3>
+      <div style="margin-bottom:10px;">
+        <label for="cfgSchool">Nama Sekolah</label>
+        <input type="text" id="cfgSchool" placeholder="Contoh: SK Telok Pial" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label for="cfgWebAppUrl">Google Apps Script Web App URL</label>
+        <input type="url" id="cfgWebAppUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label for="cfgToken">WRITE_TOKEN (Pilihan)</label>
+        <input type="text" id="cfgToken" placeholder="Kosongkan jika tidak diaktifkan" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label for="cfgPin">PIN Guru untuk Padam Rekod (Pilihan)</label>
+        <input type="password" id="cfgPin" placeholder="Contoh: 1234" />
+      </div>
+      <div class="row-actions">
+        <button class="btn-primary" onclick="saveSettings()">Simpan Tetapan</button>
+        <button class="btn-outline" onclick="closeModal('settingsModal')">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH GURU / MURID -->
+  <div class="modal-backdrop" id="quickAddModal">
+    <div class="modal">
+      <h3 style="margin:0 0 10px;">Tambah Guru / Murid</h3>
+      <div style="margin-bottom:10px;">
+        <label for="newTeacherName">Nama Guru Baru</label>
+        <input type="text" id="newTeacherName" placeholder="Contoh: Ustazah Aminah" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label for="newStudentName">Nama Murid Baru (Kelas Semasa)</label>
+        <input type="text" id="newStudentName" placeholder="Contoh: Adam Hakim" />
+      </div>
+      <div class="row-actions">
+        <button class="btn-primary" onclick="saveQuickAdd()">Simpan</button>
+        <button class="btn-outline" onclick="closeModal('quickAddModal')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'tasmik_system_v1';
+    const DEFAULT_STATE = {
+      school: 'SK Telok Pial',
+      webAppUrl: '',
+      writeToken: '',
+      teacherPin: '',
+      teachers: ['Ustaz Ahmad', 'Ustazah Nurul', 'Ustaz Hakim'],
+      studentsByYear: {
+        1: ['Ali Imran', 'Nur Aisyah'],
+        2: ['Danish Rayyan', 'Sofia Humaira'],
+        3: ['Harith Zikri', 'Maryam Zahra'],
+        4: ['Irfan Hakim', 'Qistina Batrisyia'],
+        5: ['Luqman Hakim', 'Zara Sofea'],
+        6: ['Amirul Mukminin', 'Fatimah Azzahra']
+      },
+      records: []
+    };
+
+    let state = loadState();
+    let currentYear = 1;
+    let parentSearchedRecords = [];
+    let parentHasSearched = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(raw));
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function getParentLink() {
+      const base = window.location.href.split('#')[0].split('?')[0];
+      return base + '#parent';
+    }
+
+    function copyParentLink() {
+      const link = getParentLink();
+      navigator.clipboard?.writeText(link).catch(() => {});
+      toast('Link Ibu Bapa disalin!');
+    }
+
+    function isParentOnlyMode() {
+      const params = new URLSearchParams(window.location.search);
+      return window.location.hash === '#parent' || params.get('view') === 'parent';
+    }
+
+    function showView(view) {
+      ['viewHome', 'viewClass', 'viewAll', 'viewParent'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      if (view === 'home') {
+        document.getElementById('viewHome').classList.remove('hidden');
+        window.location.hash = '';
+      } else if (view === 'class') {
+        document.getElementById('viewClass').classList.remove('hidden');
+        renderClassForm();
+        renderClassRecords();
+      } else if (view === 'all') {
+        document.getElementById('viewAll').classList.remove('hidden');
+        renderAllRecords();
+      } else if (view === 'parent') {
+        document.getElementById('viewParent').classList.remove('hidden');
+        window.location.hash = 'parent';
+        resetParentPortalDisplay();
+      }
+      updateShareLinks();
+    }
+
+    function openYear(year) {
+      currentYear = year;
+      showView('class');
+    }
+
+    function toggleReadingFields() {
+      const type = document.getElementById('recType').value;
+      document.getElementById('iqraFields').classList.toggle('hidden', type !== "Iqra'");
+      document.getElementById('quranFields').classList.toggle('hidden', type !== 'Al-Quran');
+    }
+
+    function renderYearGrid() {
+      const grid = document.getElementById('yearGrid');
+      grid.innerHTML = '';
+      for (let y = 1; y <= 6; y++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'year-btn';
+        btn.textContent = `Tahun ${y}`;
+        btn.onclick = () => openYear(y);
+        grid.appendChild(btn);
+      }
+    }
+
+    function renderClassForm() {
+      document.getElementById('classTitle').textContent = `Tahun ${currentYear}`;
+      document.getElementById('recDate').valueAsDate = new Date();
+
+      const tSel = document.getElementById('recTeacher');
+      tSel.innerHTML = state.teachers.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+
+      const students = state.studentsByYear[currentYear] || [];
+      const sSel = document.getElementById('recStudent');
+      sSel.innerHTML = students.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+      toggleReadingFields();
+    }
+
+    function formatReading(rec) {
+      if (rec.readingType === 'Al-Quran') {
+        const parts = [];
+        if (rec.juzuk) parts.push(`Juzuk ${rec.juzuk}`);
+        if (rec.surah) parts.push(rec.surah);
+        if (rec.ayat) parts.push(`Ayat ${rec.ayat}`);
+        return `Al-Quran (${parts.join(' · ') || '-'})`;
+      }
+      return `${rec.iqraLevel || "Iqra'"} · m/s ${rec.page || '-'}`;
+    }
+
+    async function submitRecord(e) {
+      e.preventDefault();
+      const type = document.getElementById('recType').value;
+      const rec = {
+        id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        timestamp: new Date().toISOString(),
+        date: document.getElementById('recDate').value,
+        year: currentYear,
+        teacher: document.getElementById('recTeacher').value,
+        student: document.getElementById('recStudent').value,
+        readingType: type,
+        iqraLevel: type === "Iqra'" ? document.getElementById('recIqraLevel').value : '',
+        page: type === "Iqra'" ? document.getElementById('recPage').value : '',
+        juzuk: type === 'Al-Quran' ? document.getElementById('recJuzuk').value : '',
+        surah: type === 'Al-Quran' ? document.getElementById('recSurah').value : '',
+        ayat: type === 'Al-Quran' ? document.getElementById('recAyat').value : '',
+        notes: document.getElementById('recNotes').value.trim(),
+        school: state.school
+      };
+
+      state.records.unshift(rec);
+      saveState();
+      renderClassRecords();
+      document.getElementById('recPage').value = '';
+      document.getElementById('recNotes').value = '';
+      toast('Rekod berjaya disimpan!');
+
+      if (state.webAppUrl) {
+        try {
+          await fetch(state.webAppUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'add', token: state.writeToken || '', record: rec })
+          });
+        } catch {}
+      }
+    }
+
+    async function deleteRecord(id) {
+      if (state.teacherPin) {
+        const pin = prompt('Masukkan PIN Guru untuk memadam rekod:');
+        if (pin !== state.teacherPin) {
+          toast('PIN salah. Padam dibatalkan.');
+          return;
+        }
+      }
+      state.records = state.records.filter(r => r.id !== id);
+      saveState();
+      renderClassRecords();
+      renderAllRecords();
+      toast('Rekod dipadam.');
+
+      if (state.webAppUrl) {
+        try {
+          await fetch(state.webAppUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'delete', token: state.writeToken || '', id })
+          });
+        } catch {}
+      }
+    }
+
+    function renderClassRecords() {
+      const tbody = document.getElementById('classRecordsBody');
+      const rows = state.records.filter(r => Number(r.year) === Number(currentYear));
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="muted">Tiada rekod untuk kelas ini.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${esc(r.date)}</td>
+          <td><strong>${esc(r.student)}</strong></td>
+          <td><span class="badge ${r.readingType === 'Al-Quran' ? 'badge-quran' : ''}">${esc(formatReading(r))}</span></td>
+          <td>${esc(r.teacher)}</td>
+          <td>${esc(r.notes || '-')}</td>
+          <td><button class="btn-danger" onclick="deleteRecord('${esc(r.id)}')">Padam</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAllRecords() {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('statTotal').textContent = state.records.length;
+      document.getElementById('statIqra').textContent = state.records.filter(r => r.readingType !== 'Al-Quran').length;
+      document.getElementById('statQuran').textContent = state.records.filter(r => r.readingType === 'Al-Quran').length;
+      document.getElementById('statToday').textContent = state.records.filter(r => r.date === today).length;
+
+      const tSel = document.getElementById('filterTeacher');
+      const prevT = tSel.value;
+      const teachers = [...new Set([...state.teachers, ...state.records.map(r => r.teacher).filter(Boolean)])];
+      tSel.innerHTML = '<option value="">Semua Guru</option>' + teachers.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+      tSel.value = prevT;
+
+      const fy = document.getElementById('filterYear').value;
+      const ft = tSel.value;
+      const fs = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+      const filtered = state.records.filter(r => {
+        if (fy && String(r.year) !== fy) return false;
+        if (ft && r.teacher !== ft) return false;
+        if (fs && !String(r.student).toLowerCase().includes(fs)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('allRecordsBody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="muted">Tiada rekod sepadan.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.map(r => `
+        <tr>
+          <td>${esc(r.date)}</td>
+          <td>Tahun ${esc(r.year)}</td>
+          <td><strong>${esc(r.student)}</strong></td>
+          <td><span class="badge ${r.readingType === 'Al-Quran' ? 'badge-quran' : ''}">${esc(formatReading(r))}</span></td>
+          <td>${esc(r.teacher)}</td>
+          <td>${esc(r.notes || '-')}</td>
+          <td><button class="btn-danger" onclick="deleteRecord('${esc(r.id)}')">Padam</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function resetParentPortalDisplay() {
+      parentSearchedRecords = [];
+      parentHasSearched = false;
+      document.getElementById('parentNotice').classList.remove('hidden');
+      document.getElementById('parentNotice').innerHTML =
+        'Sila masukkan sekurang-kurangnya 2 huruf nama anak anda dan tekan <strong>Cari Rekod Anak</strong>.';
+      document.getElementById('parentSummary').classList.add('hidden');
+      document.getElementById('parentHistoryCard').classList.add('hidden');
+      document.getElementById('parentRecordsBody').innerHTML = '';
+    }
+
+    async function searchChildRecord(e) {
+      e.preventDefault();
+      const year = document.getElementById('parentYear').value.trim();
+      const query = document.getElementById('parentChildQuery').value.trim();
+
+      if (query.length < 2) {
+        toast('Masukkan sekurang-kurangnya 2 huruf nama anak.');
+        return;
+      }
+
+      parentHasSearched = true;
+      const notice = document.getElementById('parentNotice');
+      notice.classList.remove('hidden');
+      notice.textContent = 'Sedang mencari rekod anak...';
+
+      let rows = [];
+
+      if (state.webAppUrl) {
+        try {
+          const url = new URL(state.webAppUrl);
+          url.searchParams.set('mode', 'parent');
+          url.searchParams.set('student', query);
+          if (year) url.searchParams.set('year', year);
+
+          const res = await fetch(url.toString());
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.records)) {
+            rows = data.records;
+          } else {
+            notice.textContent = 'Gagal menyemak rekod dari pelayan.';
+            return;
+          }
+        } catch {
+          notice.textContent = 'Ralat sambungan ke Google Sheets. Cuba lagi.';
+          return;
+        }
+      } else {
+        const qLower = query.toLowerCase();
+        rows = state.records.filter(r => {
+          if (year && String(r.year) !== year) return false;
+          return String(r.student || '').toLowerCase().includes(qLower);
+        });
+      }
+
+      parentSearchedRecords = rows;
+      renderParentPortal();
+    }
+
+    function renderParentPortal() {
+      const notice = document.getElementById('parentNotice');
+      const summary = document.getElementById('parentSummary');
+      const historyCard = document.getElementById('parentHistoryCard');
+      const tbody = document.getElementById('parentRecordsBody');
+
+      if (!parentHasSearched) {
+        resetParentPortalDisplay();
+        return;
+      }
+
+      const rows = parentSearchedRecords;
+      if (!rows.length) {
+        notice.classList.remove('hidden');
+        notice.textContent = 'Tiada rekod bacaan ditemui untuk carian tersebut. Semak ejaan nama anak atau tahun.';
+        summary.classList.add('hidden');
+        historyCard.classList.add('hidden');
+        tbody.innerHTML = '';
+        return;
+      }
+
+      notice.classList.add('hidden');
+      summary.classList.remove('hidden');
+      historyCard.classList.remove('hidden');
+
+      const latest = rows[0];
+      let pct = 10;
+      if (latest) {
+        if (latest.readingType === 'Al-Quran') pct = 100;
+        else {
+          const m = String(latest.iqraLevel || '').match(/(\d)/);
+          const lvl = m ? Number(m[1]) : 1;
+          pct = Math.min(90, Math.round((lvl / 6) * 85));
+        }
+      }
+
+      summary.innerHTML = `
+        <div class="stats-grid">
+          <div class="stat"><div class="label">Jumlah Sesi Tasmik</div><div class="value">${rows.length}</div></div>
+          <div class="stat"><div class="label">Bacaan Terkini</div><div class="value" style="font-size:1.05rem;">${latest ? esc(formatReading(latest)) : 'Belum ada'}</div></div>
+          <div class="stat"><div class="label">Tarikh Terkini</div><div class="value" style="font-size:1.05rem;">${latest ? esc(latest.date) : '-'}</div></div>
+        </div>
+        <div class="muted">Tahap Kemajuan (Iqra' 1–6 → Al-Quran): <strong>${pct}%</strong></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      `;
+
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${esc(r.date)}</td>
+          <td>Tahun ${esc(r.year)}</td>
+          <td><strong>${esc(r.student)}</strong></td>
+          <td><span class="badge ${r.readingType === 'Al-Quran' ? 'badge-quran' : ''}">${esc(formatReading(r))}</span></td>
+          <td>${esc(r.teacher)}</td>
+          <td>${esc(r.notes || '-')}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function syncFromSheets() {
+      if (!state.webAppUrl) {
+        toast('Sila tetapkan Google Apps Script URL dahulu.');
+        return;
+      }
+      try {
+        const res = await fetch(state.webAppUrl);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.records)) {
+          state.records = data.records;
+          saveState();
+          renderClassRecords();
+          renderAllRecords();
+          toast(`Disegerakkan (${data.records.length} rekod).`);
+        } else {
+          toast('Gagal membaca rekod dari Sheet.');
+        }
+      } catch {
+        toast('Ralat sambungan ke Google Sheets.');
+      }
+    }
+
+    function exportCSV() {
+      const headers = ['id','date','year','teacher','student','readingType','iqraLevel','page','juzuk','surah','ayat','notes'];
+      const lines = [headers.join(',')];
+      state.records.forEach(r => {
+        lines.push(headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','));
+      });
+      const blob = new Blob([lines.join('
+')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rekod-tasmik.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function openSettingsModal() {
+      document.getElementById('cfgSchool').value = state.school || '';
+      document.getElementById('cfgWebAppUrl').value = state.webAppUrl || '';
+      document.getElementById('cfgToken').value = state.writeToken || '';
+      document.getElementById('cfgPin').value = state.teacherPin || '';
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function saveSettings() {
+      state.school = document.getElementById('cfgSchool').value.trim() || 'SK Telok Pial';
+      state.webAppUrl = document.getElementById('cfgWebAppUrl').value.trim();
+      state.writeToken = document.getElementById('cfgToken').value.trim();
+      state.teacherPin = document.getElementById('cfgPin').value.trim();
+      saveState();
+      applyBranding();
+      closeModal('settingsModal');
+      toast('Tetapan disimpan.');
+    }
+
+    function openQuickAddModal() {
+      document.getElementById('newTeacherName').value = '';
+      document.getElementById('newStudentName').value = '';
+      document.getElementById('quickAddModal').classList.add('open');
+    }
+
+    function saveQuickAdd() {
+      const t = document.getElementById('newTeacherName').value.trim();
+      const s = document.getElementById('newStudentName').value.trim();
+      if (t && !state.teachers.includes(t)) state.teachers.push(t);
+      if (s) {
+        state.studentsByYear[currentYear] = state.studentsByYear[currentYear] || [];
+        if (!state.studentsByYear[currentYear].includes(s)) state.studentsByYear[currentYear].push(s);
+      }
+      saveState();
+      renderClassForm();
+      closeModal('quickAddModal');
+      toast('Senarai dikemas kini.');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function applyBranding() {
+      document.title = `Sistem Rekod Tasmik — ${state.school}`;
+      document.getElementById('headerSchoolName').textContent = `Sistem Rekod Tasmik · ${state.school}`;
+    }
+
+    function updateShareLinks() {
+      const link = getParentLink();
+      document.getElementById('homeParentLink').value = link;
+      document.getElementById('parentShareLink').value = link;
+    }
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    applyBranding();
+    renderYearGrid();
+    updateShareLinks();
+
+    if (isParentOnlyMode()) {
+      document.getElementById('navHomeBtn').classList.add('hidden');
+      document.getElementById('navAllBtn').classList.add('hidden');
+      document.getElementById('navSettingsBtn').classList.add('hidden');
+      showView('parent');
+    } else {
+      showView('home');
+    }
+  </script>
+</body>
+</html>
